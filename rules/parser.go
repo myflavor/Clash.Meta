@@ -7,6 +7,8 @@ import (
 	RC "github.com/metacubex/mihomo/rules/common"
 	"github.com/metacubex/mihomo/rules/logic"
 	RP "github.com/metacubex/mihomo/rules/provider"
+
+	"golang.org/x/exp/slices"
 )
 
 func ParseRule(tp, payload, target string, params []string, subRules map[string][]C.Rule) (parsed C.Rule, parseErr error) {
@@ -47,6 +49,9 @@ func ParseRule(tp, payload, target string, params []string, subRules map[string]
 		parsed, parseErr = RC.NewIPSuffix(payload, target, isSrc, noResolve)
 	case "SRC-IP-SUFFIX":
 		parsed, parseErr = RC.NewIPSuffix(payload, target, true, true)
+	case "ON-LINK":
+		noResolve := slices.Contains(params, RC.NoResolve)
+		parsed, parseErr = RC.NewOnLink(payload, target, noResolve)
 	case "SRC-PORT":
 		parsed, parseErr = RC.NewPort(payload, target, C.SrcPort)
 	case "DST-PORT":
